@@ -28,15 +28,12 @@ async function loadWorksheets() {
   });
   document.getElementById("sidebar-content").innerHTML = tocHtml;
   // If a worksheet index is given in the url via ?ws=INDEX, load that worksheet, else look if theres is a saved worksheet in localStorage, else load the first worksheet
+  // Pages on the same domain share localStorage, so the saved index can point to a worksheet this page does not have: then load the first worksheet, too
   const urlParams = new URLSearchParams(window.location.search);
-  const wsIndex = urlParams.get("ws");
-  if (wsIndex) {
-    loadWorksheet(parseInt(wsIndex));
-  } else if (localStorage.getItem("currentWorksheet")) {
-    loadWorksheet(parseInt(localStorage.getItem("currentWorksheet")));
-  } else {
-    loadWorksheet(0);
-  }
+  const wsIndex = parseInt(
+    urlParams.get("ws") || localStorage.getItem("currentWorksheet")
+  );
+  loadWorksheet(worksheets[wsIndex] ? wsIndex : 0);
 }
 
 // Load worksheet content
